@@ -1,4 +1,4 @@
-# zizmor 1.33.1 comes from trusted publishing; serde 1.0.228 from a token, as every serde release has.
+# zizmor 1.33.1 comes from trusted publishing; serde 1.0.228 from a token, by the user who published the releases before it.
 version = 4
 
 [[package]]
