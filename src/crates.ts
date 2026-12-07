@@ -24,7 +24,7 @@ async function get(url: string): Promise<Response> {
     next = Math.max(next, Date.now()) + 1000;
     if (wait > 0) await new Promise((ok) => setTimeout(ok, wait));
     try {
-      const r = await fetch(url, { headers: HEADERS });
+      const r = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(30_000) });
       if ((r.status !== 429 && r.status < 500) || attempt === 3) return r;
     } catch (e) {
       if (attempt === 3) throw new Error(`${url}: ${(e as { cause?: { code?: string } }).cause?.code ?? (e as Error).message}`);
@@ -34,11 +34,12 @@ async function get(url: string): Promise<Response> {
 }
 
 /** A crate's versions from crates.io, newest first, one page of 100 at a time. */
-export const crates: History = async function* (name) {
+export const cratesIo: History = async function* (name) {
   let query: string | null = "?per_page=100&sort=date";
   while (query) {
     const url: string = `https://crates.io/api/v1/crates/${encodeURIComponent(name)}/versions${query}`;
     const r = await get(url);
+    if (r.status === 404) return; // a crate deleted from crates.io: its locked version shows as missing
     if (!r.ok) throw new Error(`crates.io ${r.status} for ${name}`);
     const page = (await r.json()) as { versions: Raw[]; meta: { next_page: string | null } };
     for (const v of page.versions) yield toVersion(v);

@@ -11,7 +11,7 @@ const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
  * Only the most recent trusted version counts, so a move that later versions already confirm is not flagged again.
  */
 export function classify(locked: Version, earlier: Version[]): Verdict {
-  const lastTrusted = earlier.find((v) => v.trustpub)?.trustpub ?? undefined;
+  const lastTrusted = earlier.find((v) => v.trustpub)?.trustpub;
   if (locked.trustpub) {
     if (lastTrusted && !same(lastTrusted, locked.trustpub)) return { status: "changed", publisher: locked.trustpub, before: lastTrusted, newUser: false };
     return { status: "trusted", publisher: locked.trustpub, newUser: false };

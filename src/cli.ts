@@ -1,6 +1,6 @@
 import { appendFileSync, readFileSync } from "node:fs";
 import { audit, type Result } from "./audit.ts";
-import { crates } from "./crates.ts";
+import { cratesIo } from "./crates.ts";
 import { readLock } from "./lock.ts";
 
 const args = process.argv.slice(2);
@@ -22,7 +22,8 @@ function report(results: Result[], skipped: number): string {
   if (flagged.length) {
     lines.push("", "| Crate | Version | Status | Published by | Before |", "|---|---|---|---|---|");
     for (const r of flagged) {
-      const why = r.status in NOTE ? NOTE[r.status] : "first version from this user";
+      const notes = [NOTE[r.status], "newUser" in r && r.newUser ? "first version from this user" : undefined];
+      const why = notes.filter(Boolean).join("; ");
       const by = "publisher" in r ? r.publisher : "";
       const before = "before" in r && r.before ? r.before : "";
       lines.push(`| ${r.name} | ${r.version} | ${why} | ${by} | ${before} |`);
@@ -34,7 +35,7 @@ function report(results: Result[], skipped: number): string {
 try {
   const lock = readLock(readFileSync(path, "utf8"));
   if (!json) console.error(`Checking ${lock.crates.length} crates at one request a second...`);
-  const results = await audit(lock.crates, crates);
+  const results = await audit(lock.crates, cratesIo);
   if (json) console.log(JSON.stringify({ results, skipped: lock.skipped }, null, 2));
   else {
     const text = report(results, lock.skipped.length);

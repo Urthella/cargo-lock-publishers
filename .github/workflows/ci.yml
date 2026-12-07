@@ -25,12 +25,11 @@ jobs:
       - uses: ./
         with:
           lock: test/fixtures/clean.lock
-      - id: lost
-        continue-on-error: true
-        uses: ./
-        with:
-          lock: test/fixtures/lost.lock
-      - run: test "${{ steps.lost.outcome }}" = failure
+      # Exactly exit 1 (a flag), not 2 (an error). The action above already put Node 24 and the dependencies in place.
+      - run: |
+          set +e
+          node src/cli.ts test/fixtures/lost.lock
+          test $? -eq 1
 
   nix:
     runs-on: ubuntu-latest
