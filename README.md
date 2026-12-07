@@ -92,6 +92,21 @@ So a flag is a question, not a verdict. Trusted publishing is still rare: 104 of
 
 ## Prior work
 
+- [cargo-trustpub](https://github.com/Urthella/cargo-trustpub), my own earlier tool, reads the same crates.io
+  records and is the closer neighbour. Pick by what you need:
+
+  | | cargo-trustpub | cargo-lock-publishers |
+  |---|---|---|
+  | Runs as | a Cargo subcommand (Rust) | a GitHub Action or a Node script |
+  | Token release after trusted publishing | flagged if the crate *ever* used it before | flagged if one of the five previous releases did |
+  | Repository change | no | flagged |
+  | New publishing user | no | listed, does not fail |
+  | Checksum against crates.io | yes | no (Cargo checks it on download) |
+  | Confirms the CI run on GitHub | yes, with `--github` | no |
+
+  The window is the real difference: cargo-trustpub also catches a token release long after the switch, and
+  so flags more backports from old branches; this tool asks only whether a crate's recent habit changed.
+
 - [cargo-supply-chain](https://github.com/rust-secure-code/cargo-supply-chain) lists the people and teams who
   can publish the crates in your tree. It does not compare a version's publisher with earlier versions.
 - [cargo-vet](https://github.com/mozilla/cargo-vet) and [cargo-crev](https://github.com/crev-dev/cargo-crev)
