@@ -1,0 +1,7 @@
+# rand_pcg 0.10.0 came from trusted publishing (rust-random/rand); 0.10.2 was published with a token.
+version = 4
+
+[[package]]
+name = "rand_pcg"
+version = "0.10.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
