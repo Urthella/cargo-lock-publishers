@@ -1,0 +1,17 @@
+# zizmor 1.33.1 comes from trusted publishing; serde 1.0.228 from a token, by the user who published the releases before it.
+version = 4
+
+[[package]]
+name = "demo"
+version = "0.1.0"
+dependencies = ["serde", "zizmor"]
+
+[[package]]
+name = "serde"
+version = "1.0.228"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
+name = "zizmor"
+version = "1.33.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
